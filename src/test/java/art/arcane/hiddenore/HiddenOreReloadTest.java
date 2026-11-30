@@ -40,6 +40,7 @@ public class HiddenOreReloadTest {
   private CompletableFuture<Void> configCleanup;
   private CompletableFuture<Void> languageCleanup;
   private HiddenOre plugin;
+  private HiddenOreLifecycle lifecycle;
   private Set<UUID> debugPlayers;
   private Object previousServer;
   private boolean globalContext;
@@ -77,6 +78,8 @@ public class HiddenOreReloadTest {
     setField(plugin, "description", new PluginDescriptionFile("HiddenOre", "test", "art.arcane.hiddenore.HiddenOre"));
     setField(plugin, "logger", new PluginLogger(plugin));
     setField(plugin, "isEnabled", true);
+    lifecycle = new HiddenOreLifecycle(plugin);
+    setField(plugin, "lifecycle", lifecycle);
     debugPlayers = new HashSet<>(Set.of(UUID.randomUUID())) {
       @Override
       public void clear() {
@@ -84,7 +87,7 @@ public class HiddenOreReloadTest {
         super.clear();
       }
     };
-    setField(plugin, "debugPlayers", debugPlayers);
+    setField(lifecycle, "debugPlayers", debugPlayers);
     installEditors();
   }
 
@@ -232,13 +235,13 @@ public class HiddenOreReloadTest {
     languageCleanup = new CompletableFuture<>();
     BukkitConfigEditor config = (BukkitConfigEditor) allocate(BukkitConfigEditor.class);
     prepareEditor(config, configCleanup);
-    setField(plugin, "configEditor", config);
+    setField(lifecycle, "configEditor", config);
     Object language = allocate(Class.forName("art.arcane.volmlib.util.localization.BukkitLanguageEditor"));
     prepareEditor(language, languageCleanup);
     BukkitLanguageSwitcher switcher = (BukkitLanguageSwitcher) allocate(BukkitLanguageSwitcher.class);
     setField(switcher, "editor", language);
     setField(switcher, "closed", true);
-    setField(plugin, "languageSwitcher", switcher);
+    setField(lifecycle, "languageSwitcher", switcher);
   }
 
   private void prepareEditor(Object editor, CompletableFuture<Void> completion) throws Exception {

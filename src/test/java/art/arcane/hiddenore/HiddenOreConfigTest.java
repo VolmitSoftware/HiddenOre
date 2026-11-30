@@ -34,19 +34,19 @@ public class HiddenOreConfigTest {
     String original = Files.readString(file.toPath()).replaceFirst("update_notifications = true\\r?\\n", "");
     Files.writeString(file.toPath(), original);
 
-    ConfigEditorDocument document = HiddenOre.configurationDocument(original);
+    ConfigEditorDocument document = HiddenOreLifecycle.configurationDocument(original);
 
     assertTrue(document.value(List.of("update_notifications")).getAsBoolean());
     assertEquals(original, document.source());
     assertEquals(original, Files.readString(file.toPath()));
-    ConfigEditorDocument saved = HiddenOre.writeConfiguration(file,
+    ConfigEditorDocument saved = HiddenOreLifecycle.writeConfiguration(file,
         document.edit(List.of("update_notifications"), new JsonPrimitive(false)));
 
-    JsonObject expected = HiddenOre.loadToml(original, file);
+    JsonObject expected = HiddenOreLifecycle.loadToml(original, file);
     expected.addProperty("update_notifications", false);
-    assertEquals(expected, HiddenOre.loadToml(saved.source(), file));
+    assertEquals(expected, HiddenOreLifecycle.loadToml(saved.source(), file));
     assertEquals(saved.source(), Files.readString(file.toPath()));
-    assertFalse(HiddenOre.configurationDocument(saved.source()).value(List.of("update_notifications")).getAsBoolean());
+    assertFalse(HiddenOreLifecycle.configurationDocument(saved.source()).value(List.of("update_notifications")).getAsBoolean());
   }
 
   @Test
@@ -54,11 +54,11 @@ public class HiddenOreConfigTest {
     File file = bundledConfiguration();
     ConfigEditorDocument document = ConfigEditorDocument.fromToml(Files.readString(file.toPath()));
 
-    ConfigEditorDocument disabled = HiddenOre.writeConfiguration(file,
+    ConfigEditorDocument disabled = HiddenOreLifecycle.writeConfiguration(file,
         document.edit(List.of("update_notifications"), new JsonPrimitive(false)));
 
-    assertFalse(HiddenOre.loadToml(disabled.source(), file).get("update_notifications").getAsBoolean());
-    assertThrows(IllegalArgumentException.class, () -> HiddenOre.writeConfiguration(file,
+    assertFalse(HiddenOreLifecycle.loadToml(disabled.source(), file).get("update_notifications").getAsBoolean());
+    assertThrows(IllegalArgumentException.class, () -> HiddenOreLifecycle.writeConfiguration(file,
         disabled.edit(List.of("update_notifications"), new JsonPrimitive("false"))));
     assertEquals(disabled.source(), Files.readString(file.toPath()));
   }
@@ -69,7 +69,7 @@ public class HiddenOreConfigTest {
   @Test
   public void bundledTomlBuildsTheConfiguredMiningAndGenerationPolicies() throws Exception {
     File file = new File("src/main/resources/hiddenore.toml");
-    JsonObject configuration = HiddenOre.loadToml(Files.readString(file.toPath()), file);
+    JsonObject configuration = HiddenOreLifecycle.loadToml(Files.readString(file.toPath()), file);
     MiningRuleManager rules = new MiningRuleManager(configuration);
     GenerationRules.GenerationPolicy generation = GenerationRules.parsePolicy(configuration);
 
@@ -101,18 +101,18 @@ public class HiddenOreConfigTest {
     File file = temporaryFolder.newFile("hiddenore.toml");
     String original = Files.readString(source);
     Files.writeString(file.toPath(), original);
-    JsonObject expected = HiddenOre.loadToml(Files.readString(file.toPath()), file);
+    JsonObject expected = HiddenOreLifecycle.loadToml(Files.readString(file.toPath()), file);
     expected.addProperty("language", "de_DE");
 
-    HiddenOre.writeLanguage(file, "de_DE");
+    HiddenOreLifecycle.writeLanguage(file, "de_DE");
 
-    JsonObject actual = HiddenOre.loadToml(Files.readString(file.toPath()), file);
+    JsonObject actual = HiddenOreLifecycle.loadToml(Files.readString(file.toPath()), file);
     assertEquals(expected, actual);
     assertEquals(9, new MiningRuleManager(actual).getAllDropRules().size());
     assertEquals(GenerationRules.parsePolicy(expected), GenerationRules.parsePolicy(actual));
     assertEquals(original.replace("language = \"en_US\"", "language = \"de_DE\""), Files.readString(file.toPath()));
 
-    HiddenOre.writeLanguage(file, "en_US");
+    HiddenOreLifecycle.writeLanguage(file, "en_US");
 
     assertEquals(original, Files.readString(file.toPath()));
   }
@@ -141,12 +141,12 @@ public class HiddenOreConfigTest {
         "message.with.dots" = "Keep these values"
         """;
     Files.writeString(file.toPath(), content);
-    JsonObject expected = HiddenOre.loadToml(content, file);
+    JsonObject expected = HiddenOreLifecycle.loadToml(content, file);
     expected.addProperty("language", "fr_FR");
 
-    HiddenOre.writeLanguage(file, "fr_FR");
+    HiddenOreLifecycle.writeLanguage(file, "fr_FR");
 
-    JsonObject actual = HiddenOre.loadToml(Files.readString(file.toPath()), file);
+    JsonObject actual = HiddenOreLifecycle.loadToml(Files.readString(file.toPath()), file);
     assertEquals(expected, actual);
     assertTrue(actual.getAsJsonObject("ore-removal").getAsJsonObject("exceptions").has("custom:mines.v2"));
     assertEquals(content.replace("language = \"en_US\"", "language = \"fr_FR\""), Files.readString(file.toPath()));
@@ -157,12 +157,12 @@ public class HiddenOreConfigTest {
     File file = temporaryFolder.newFile("hiddenore.toml");
     String content = "[custom]\nlanguage = \"leave this value\"\n";
     Files.writeString(file.toPath(), content);
-    JsonObject expected = HiddenOre.loadToml(content, file);
+    JsonObject expected = HiddenOreLifecycle.loadToml(content, file);
     expected.addProperty("language", "it_IT");
 
-    HiddenOre.writeLanguage(file, "it_IT");
+    HiddenOreLifecycle.writeLanguage(file, "it_IT");
 
-    assertEquals(expected, HiddenOre.loadToml(Files.readString(file.toPath()), file));
+    assertEquals(expected, HiddenOreLifecycle.loadToml(Files.readString(file.toPath()), file));
   }
 
   @Test
@@ -172,7 +172,7 @@ public class HiddenOreConfigTest {
     Files.writeString(file.toPath(), malformed);
 
     IllegalArgumentException failure = assertThrows(IllegalArgumentException.class,
-        () -> HiddenOre.writeLanguage(file, "de_DE"));
+        () -> HiddenOreLifecycle.writeLanguage(file, "de_DE"));
 
     assertTrue(failure.getMessage().contains(file.getAbsolutePath()));
     assertNotNull(failure.getCause());
@@ -185,13 +185,13 @@ public class HiddenOreConfigTest {
     String original = Files.readString(file.toPath());
     ConfigEditorDocument document = ConfigEditorDocument.fromToml(original);
 
-    ConfigEditorDocument saved = HiddenOre.writeConfiguration(file,
+    ConfigEditorDocument saved = HiddenOreLifecycle.writeConfiguration(file,
         document.edit(List.of("drops", "0", "veins_per_chunk"), new JsonPrimitive(2.3)));
 
     String expected = original.replace("veins_per_chunk = 2.2", "veins_per_chunk = 2.3");
     assertEquals(expected, saved.source());
     assertEquals(expected, Files.readString(file.toPath()));
-    assertEquals(9, new MiningRuleManager(HiddenOre.loadToml(saved.source(), file)).getAllDropRules().size());
+    assertEquals(9, new MiningRuleManager(HiddenOreLifecycle.loadToml(saved.source(), file)).getAllDropRules().size());
   }
 
   @Test
@@ -200,7 +200,7 @@ public class HiddenOreConfigTest {
     String original = Files.readString(file.toPath());
     ConfigEditorDocument document = ConfigEditorDocument.fromToml(original);
 
-    ConfigEditorDocument saved = HiddenOre.writeConfiguration(file, document.edit(
+    ConfigEditorDocument saved = HiddenOreLifecycle.writeConfiguration(file, document.edit(
         List.of("ore-removal", "exceptions", "minecraft:the_end", "default"), new JsonPrimitive(true)));
 
     String newline = original.contains("\r\n") ? "\r\n" : "\n";
@@ -241,7 +241,7 @@ public class HiddenOreConfigTest {
     JsonArray tools = new JsonArray();
     tools.add("NETHERITE_PICKAXE");
 
-    ConfigEditorDocument savedTools = HiddenOre.writeConfiguration(file,
+    ConfigEditorDocument savedTools = HiddenOreLifecycle.writeConfiguration(file,
         document.edit(List.of("drops", "0", "tool_tiers"), tools));
 
     String expectedTools = original.replace("\"IRON_PICKAXE\"", "\"NETHERITE_PICKAXE\"")
@@ -251,7 +251,7 @@ public class HiddenOreConfigTest {
     commands.add("say updated");
     commands.add("say second");
 
-    ConfigEditorDocument savedCommands = HiddenOre.writeConfiguration(file,
+    ConfigEditorDocument savedCommands = HiddenOreLifecycle.writeConfiguration(file,
         savedTools.edit(List.of("drops", "1", "commands"), commands));
 
     assertEquals(expectedTools.replace("\"say first\"", "\"say updated\""), savedCommands.source());
@@ -266,7 +266,7 @@ public class HiddenOreConfigTest {
     String external = original + "\n# Operator note added while the editor was open\n";
     Files.writeString(file.toPath(), external);
 
-    IOException failure = assertThrows(IOException.class, () -> HiddenOre.writeConfiguration(file,
+    IOException failure = assertThrows(IOException.class, () -> HiddenOreLifecycle.writeConfiguration(file,
         document.edit(List.of("metrics"), new JsonPrimitive(false))));
 
     assertTrue(failure.getMessage().contains("changed"));
@@ -279,7 +279,7 @@ public class HiddenOreConfigTest {
     String original = Files.readString(file.toPath());
     ConfigEditorDocument document = ConfigEditorDocument.fromToml(original);
     for (String locale : List.of("../bad", "de DE", "x")) {
-      assertThrows(IllegalArgumentException.class, () -> HiddenOre.writeConfiguration(file,
+      assertThrows(IllegalArgumentException.class, () -> HiddenOreLifecycle.writeConfiguration(file,
           document.edit(List.of("language"), new JsonPrimitive(locale))));
       assertEquals(original, Files.readString(file.toPath()));
     }
@@ -290,10 +290,10 @@ public class HiddenOreConfigTest {
     File file = bundledConfiguration();
     String original = Files.readString(file.toPath());
     ConfigEditorDocument document = ConfigEditorDocument.fromToml(original);
-    HiddenOre.writeLanguage(file, "de_DE");
+    HiddenOreLifecycle.writeLanguage(file, "de_DE");
     String selectedLanguage = Files.readString(file.toPath());
 
-    assertThrows(IOException.class, () -> HiddenOre.writeConfiguration(file,
+    assertThrows(IOException.class, () -> HiddenOreLifecycle.writeConfiguration(file,
         document.edit(List.of("auto_pickup_drops"), new JsonPrimitive(true))));
 
     assertEquals(selectedLanguage, Files.readString(file.toPath()));
@@ -306,16 +306,16 @@ public class HiddenOreConfigTest {
     ConfigEditorDocument document = ConfigEditorDocument.fromToml(original);
 
     IllegalArgumentException chanceFailure = assertThrows(IllegalArgumentException.class,
-        () -> HiddenOre.writeConfiguration(file,
+        () -> HiddenOreLifecycle.writeConfiguration(file,
             document.edit(List.of("drops", "8", "chance"), new JsonPrimitive(1.5))));
     assertTrue(chanceFailure.getMessage().contains(file.getAbsolutePath()));
     assertEquals(original, Files.readString(file.toPath()));
 
-    assertThrows(IllegalArgumentException.class, () -> HiddenOre.writeConfiguration(file,
+    assertThrows(IllegalArgumentException.class, () -> HiddenOreLifecycle.writeConfiguration(file,
         document.edit(List.of("drops", "0", "vein_min_size"), new JsonPrimitive(100))));
     assertEquals(original, Files.readString(file.toPath()));
 
-    assertThrows(IllegalArgumentException.class, () -> HiddenOre.writeConfiguration(file,
+    assertThrows(IllegalArgumentException.class, () -> HiddenOreLifecycle.writeConfiguration(file,
         document.edit(List.of("drops", "0", "item"), new JsonPrimitive("not_an_item"))));
     assertEquals(original, Files.readString(file.toPath()));
   }
