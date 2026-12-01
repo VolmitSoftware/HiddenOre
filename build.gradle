@@ -206,7 +206,6 @@ pluginPackaging {
         create('distribution') {
             policyName = 'HiddenOre'
             packed = true
-            packedCompactPayload = true
             packedMaximumBootstrapClasses = 95
             prunePrefixes = ['art/arcane/volmlib/']
             keepPrefixes = ['art/arcane/volmlib/util/matter/slices/']
