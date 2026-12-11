@@ -11,7 +11,7 @@ Messages use Minecraft color codes: `&0` through `&f` for colors, `&k` through `
 ## Requirements
 
 - Java 25
-- Minecraft/Paper API 26.1.2 - 26.2
+- Minecraft/Paper API 26.1.2 - 26.4
 - Paper, Purpur, Folia, or Spigot-compatible server software
 
 ## How it works

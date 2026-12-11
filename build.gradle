@@ -23,7 +23,7 @@ apply plugin: 'art.arcane.volmit-packaging'
 group = 'art.arcane'
 String hiddenoreVersion = providers.gradleProperty('hiddenoreVersion').get()
 version = hiddenoreVersion
-ext.bukkitMinecraftRange = providers.gradleProperty('bukkitMinecraftRange').getOrElse('26.1.2-26.3')
+ext.bukkitMinecraftRange = providers.gradleProperty('bukkitMinecraftRange').getOrElse('26.1.2-26.4')
 def apiVersion = '26.1'
 def main = 'art.arcane.hiddenore.HiddenOre'
 def lib = 'art.arcane.hiddenore.libs'
@@ -219,7 +219,7 @@ pluginPackaging {
 }
 
 configurations {
-    paper263Compatibility {
+    paper264Compatibility {
         canBeConsumed = false
         canBeResolved = true
         attributes {
@@ -231,22 +231,22 @@ configurations {
 }
 
 dependencies {
-    paper263Compatibility('io.papermc.paper:paper-api:26.3.build.25-alpha')
+    paper264Compatibility('io.papermc.paper:paper-api:26.4.build.58-alpha')
 }
 
-tasks.register('compilePaper263Compatibility', JavaCompile) {
+tasks.register('compilePaper264Compatibility', JavaCompile) {
     source = sourceSets.main.java
-    classpath = configurations.paper263Compatibility + files(sourceSets.main.compileClasspath.filter { File dependency ->
+    classpath = configurations.paper264Compatibility + files(sourceSets.main.compileClasspath.filter { File dependency ->
         !dependency.name.startsWith('paper-api-') && !dependency.name.startsWith('spigot-api-')
     })
-    destinationDirectory.set(layout.buildDirectory.dir('classes/java/paper263Compatibility'))
+    destinationDirectory.set(layout.buildDirectory.dir('classes/java/paper264Compatibility'))
     options.annotationProcessorPath = configurations.annotationProcessor
     options.encoding = 'UTF-8'
     options.release.set(25)
 }
 
 tasks.named('check').configure {
-    dependsOn(tasks.named('compilePaper263Compatibility'))
+    dependsOn(tasks.named('compilePaper264Compatibility'))
 }
 
 tasks.register('verifyLanguagePackaging') {
