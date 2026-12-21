@@ -23,7 +23,7 @@ apply plugin: 'art.arcane.volmit-packaging'
 group = 'art.arcane'
 String hiddenoreVersion = providers.gradleProperty('hiddenoreVersion').get()
 version = hiddenoreVersion
-ext.bukkitMinecraftRange = providers.gradleProperty('bukkitMinecraftRange').getOrElse('26.1.2-26.4')
+ext.bukkitMinecraftRange = providers.gradleProperty('bukkitMinecraftRange').getOrElse('26.1.2-26.4.1')
 def apiVersion = '26.1'
 def main = 'art.arcane.hiddenore.HiddenOre'
 def lib = 'art.arcane.hiddenore.libs'
@@ -231,7 +231,7 @@ configurations {
 }
 
 dependencies {
-    paper264Compatibility('io.papermc.paper:paper-api:26.4.build.58-alpha')
+    paper264Compatibility('io.papermc.paper:paper-api:26.4.1.build.81-alpha')
 }
 
 tasks.register('compilePaper264Compatibility', JavaCompile) {

@@ -24,7 +24,7 @@ public final class SplashScreen {
     String releaseTrain = SplashScreenSupport.releaseTrain(pluginVersion);
     String serverVersion = SplashScreenSupport.serverVersionWithoutMcSuffix(Bukkit.getVersion());
     String startupDate = SplashScreenSupport.startupDate();
-    String supportedMcVersion = "26.1.2 - 26.4";
+    String supportedMcVersion = "26.1.2 - 26.4.1";
 
     String splash =
         "\n"
