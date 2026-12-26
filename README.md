@@ -127,8 +127,12 @@ Normal disable and BileTools hot unload serialize against reloads, reject queued
 ## Building
 
 ```bash
+git clone https://github.com/VolmitSoftware/HiddenOre.git
+cd HiddenOre
 ./gradlew test
 ./gradlew build
 ```
+
+A `VolmLib` checkout beside this folder is used when its `volmLibVersion` is the same as in `gradle.properties` here; another version stops the build. `-PuseLocalVolmLib=false` takes the published VolmLib.
 
 `build/libs/HiddenOre-<version>-thin.jar` is the thin compile-facing artifact. The selected runtime distribution is `build/libs/HiddenOre v<version> [CraftBukkit] <versions>.jar`. Multiplexor exposes it through `projects build hiddenore --target bukkit` and delivers it only to an explicit named destination. See [Project builds](https://docs.volmit.com/servermultiplexor/13-project-builds).

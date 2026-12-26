@@ -8,7 +8,7 @@ buildscript {
         maven { url = uri('https://jitpack.io') }
     }
     dependencies {
-        classpath('com.github.VolmitSoftware.VolmLib:packaging:master-SNAPSHOT')
+        classpath("com.github.VolmitSoftware.VolmLib:packaging:${gradle.ext.volmLibVersion}")
     }
 }
 
@@ -27,9 +27,6 @@ ext.bukkitMinecraftRange = providers.gradleProperty('bukkitMinecraftRange').getO
 def apiVersion = '26.1'
 def main = 'art.arcane.hiddenore.HiddenOre'
 def lib = 'art.arcane.hiddenore.libs'
-String volmLibCoordinate = providers.gradleProperty('volmLibCoordinate')
-    .orElse('com.github.VolmitSoftware:VolmLib:master-SNAPSHOT')
-    .get()
 String authTokenProperty = providers.gradleProperty('authToken').orNull
 String jitpackAuthToken = authTokenProperty ?: providers.gradleProperty('jitpackAuthToken').orNull
 String languageSourceRepository = providers.gradleProperty('languageSourceRepository').orElse('VolmitSoftware/HiddenOre').get()
@@ -128,7 +125,6 @@ slimJar {
 }
 
 repositories {
-    mavenLocal()
     mavenCentral()
     maven {
         url = uri('https://repo.papermc.io/repository/maven-public/')
@@ -153,10 +149,7 @@ dependencies {
     compileOnly('me.clip:placeholderapi:2.11.6') {
         transitive = false
     }
-    implementation(volmLibCoordinate) {
-        changing = true
-        transitive = false
-    }
+    implementation("com.github.VolmitSoftware.VolmLib:volmlib-shared:${gradle.ext.volmLibVersion}") { transitive = false }
     slim(libs.bstats)
     slim('com.moandjiezana.toml:toml4j:0.7.2') {
         exclude(group: 'com.google.code.gson')
@@ -176,11 +169,6 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
     }
-}
-
-configurations.configureEach {
-    resolutionStrategy.cacheChangingModulesFor(0, 'seconds')
-    resolutionStrategy.cacheDynamicVersionsFor(0, 'seconds')
 }
 
 if (!JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_25)) {
